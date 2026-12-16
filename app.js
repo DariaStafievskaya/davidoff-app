@@ -194,7 +194,8 @@ function events() {
   const E = S.data.events || [], regs = (S.me && S.me.regs) || [];
   return `<h2>События</h2>${E.length ? E.map(e => `<div class="card"><span class="lab">${esc(dlabel(e.date))} · ${esc(e.time)}</span><b style="font-size:16px">${esc(e.name)}</b>${e.desc ? `<span class="mute">${esc(e.desc)}</span>` : ''}${e.who && e.who !== 'Все гости' ? `<span class="st-low">${esc(e.who)}</span>` : ''}${e.price && Number(String(e.price).replace(/\D/g, '')) ? `<span class="mute">${esc(money(Number(String(e.price).replace(/\D/g, ''))))}</span>` : ''}
    ${e.open ? (regs.includes(e.id) ? '<span class="st-in">Вы записаны</span>' : `<button class="btn2" data-a="ev" data-id="${esc(e.id)}">Записаться</button>`) : ''}</div>`).join('') : '<p class="mute">Ближайшие события появятся здесь.</p>'}
-  <div class="card"><b>${esc(cfg('Название'))}</b><span class="mute">${esc(cfg('Адрес'))}</span><span class="mute">Вс–чт ${esc(cfg('Открытие вс–чт'))}–${esc(cfg('Закрытие вс–чт'))} · пт–сб ${esc(cfg('Открытие пт–сб'))}–${esc(cfg('Закрытие пт–сб'))}</span><span class="mute">${esc(cfg('Телефон'))} · ${esc(cfg('Instagram'))}</span></div>`;
+  <div class="card"><b>${esc(cfg('Название'))}</b><span class="mute">${esc(cfg('Адрес'))}</span><span class="mute">Вс–чт ${esc(cfg('Открытие вс–чт'))}–${esc(cfg('Закрытие вс–чт'))} · пт–сб ${esc(cfg('Открытие пт–сб'))}–${esc(cfg('Закрытие пт–сб'))}</span><span class="mute">${esc(cfg('Телефон'))} · ${esc(cfg('Instagram'))}</span></div>
+  <p class="credit">Создано для Davidoff of Tashkent<br><button class="link" data-a="dev">@daria_stafievskaya</button></p>`;
 }
 function vRate() {
   const e = S.me.diary.find(x => x.id === S.sub.id); if (!e) { S.sub = null; return diary(); }
@@ -330,6 +331,7 @@ async function act(a, el) {
     case 'btb': S.bk.table = v; return render(true);
     case 'book': await askWrite(); return run(async () => { const r = await post('book', { date: S.bk.date, time: S.bk.time, guests: S.bk.guests, table: S.bk.table }); await loadMe(); S.bk.table = ''; await refreshTables(); toast(r.status === 'ожидает' ? 'Заявка отправлена менеджеру' : 'Стол забронирован. Подтверждение — в чате с ботом.'); });
     case 'bcancel': if (tg && tg.showConfirm) { const ok = await new Promise(r => tg.showConfirm('Отменить бронь?', r)); if (!ok) return; } return run(async () => { await post('cancel', { id }); await loadMe(); refreshTables(); }, 'Бронь отменена');
+    case 'dev': { const u = 'https://t.me/daria_stafievskaya'; if (tg && tg.openTelegramLink) tg.openTelegramLink(u); else window.open(u, '_blank'); return; }
     case 'ev': await askWrite(); return run(async () => { await post('event', { id }); await loadMe(); }, 'Вы записаны');
     case 'rate': S.sub = { k: 'rate', id }; S.rt = { r: 0, tags: [], note: '' }; return render();
     case 'rs': S.rt.r = +v; return render(true);
