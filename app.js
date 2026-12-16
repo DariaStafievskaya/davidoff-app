@@ -83,7 +83,8 @@ function vMenu() {
   const by = {}; shown.forEach(x => (by[x.sec] = by[x.sec] || []).push(x));
   return `<h2>Меню</h2><div class="seg"><button aria-pressed="${S.menuMode === 'kitchen'}" data-a="mm" data-v="kitchen">Кухня</button><button aria-pressed="${S.menuMode === 'bar'}" data-a="mm" data-v="bar">Бар</button></div>
   <div class="hs"><button class="chip" aria-pressed="${!S.menuSec}" data-a="ms" data-v="">Всё</button>${secs.map(s => `<button class="chip" aria-pressed="${S.menuSec === s}" data-a="ms" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div>
-  ${Object.entries(by).map(([s, it]) => `<div class="lab">${esc(s)}</div><div class="card">${it.map(x => `<div class="row" style="align-items:flex-start"><span style="font-size:14px">${esc(x.name)}${x.desc ? `<br><span class="hint">${esc(x.desc)}</span>` : ''}</span><span class="mute" style="white-space:nowrap">${x.price ? money(typeof x.price === 'number' ? x.price : (Number(String(x.price).replace(/\s/g, '')) || x.price)) : ''}</span></div>`).join('')}</div>`).join('')}
+  <p class="hint" style="margin:0">Цены в сумах</p>
+  ${Object.entries(by).map(([s, it]) => `<div class="lab">${esc(s)}</div><div class="card mlist">${it.map(x => `<div class="mi"><span class="mn">${esc(x.name)}${x.desc ? `<span class="md">${esc(x.desc)}</span>` : ''}</span><span class="mp">${x.price ? esc(mprice(x.price)) : ''}</span></div>`).join('')}</div>`).join('')}
   ${S.menuMode === 'kitchen' ? '<p class="hint">Пожалуйста, сообщите официанту о пищевой аллергии.</p>' : ''}`;
 }
 function vCig(c) {
@@ -162,6 +163,12 @@ function planHtml(tbl, zone, sel, guests, act) {
   if (s) h += `<p class="hint">Стол ${esc(s.id)} · до ${s.max} гостей${s.manual ? ' · подтверждает менеджер' : ''}</p>`;
   else if (placed.length) h += '<p class="mute" style="margin:0;font-size:13px">Нажмите на стол на схеме.</p>';
   return h;
+}
+function mprice(p) {
+  const fmt = n => n.toLocaleString('ru-RU');
+  if (typeof p === 'number') return fmt(p);
+  const parts = String(p).split('/').map(x => Number(x.replace(/\D/g, ''))).filter(Boolean);
+  return parts.length ? parts.map(fmt).join(' / ') : String(p);
 }
 function book() {
   const k = S.bk, days = Number(cfg('Бронь вперёд, дней')) || 30, D = Array.from({ length: Math.min(days, 21) }, (_, i) => dkey(addDays(i)));
