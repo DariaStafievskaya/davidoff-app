@@ -132,10 +132,8 @@ function times(dateKey, all) {
   if (!all && dateKey === dkey(addDays(0))) { const n = new Date(), nm = n.getHours() * 60 + n.getMinutes() + (n.getHours() < 6 ? 1440 : 0) + 30; from = Math.max(op, Math.ceil(nm / step) * step); }
   const out = []; for (let t = from; t <= last; t += step) out.push(pad(Math.floor(t / 60) % 24) + ':' + pad(t % 60)); return out;
 }
-function deposit(zone, time) {
-  const late = Number(String(time).slice(0, 2)) >= 18 || Number(String(time).slice(0, 2)) < 6, card = S.me && S.me.card;
-  if (/VIP/.test(zone)) { const t = { Gold: ['10', '25'], Platinum: ['6', '12'], Black: ['3', '6'] }[card]; return t ? `Депозит VIP-кабинета по ${card} Card: ${late ? t[1] : t[0]} млн сум.` : 'Депозит VIP-кабинета зависит от клубной карты — менеджер уточнит при подтверждении.'; }
-  if (/Lounge/.test(zone) && !['Gold', 'Platinum', 'Black'].includes(card)) return `Вход в Lounge без клубной карты — по депозиту ${late ? cfg('Депозит без карты после 18:00') + ' после' : cfg('Депозит без карты до 18:00') + ' до'} 18:00.`;
+function deposit(zone) {
+  if (/VIP/.test(zone)) return 'Депозит кабинета — 10 млн сум. В него входят меню бара и кухни, а также товары бутика: сигары, аксессуары и алкоголь.';
   return '';
 }
 
