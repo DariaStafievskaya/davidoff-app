@@ -6,6 +6,7 @@ const $ = s => document.querySelector(s);
 const scr = $('#scr'), nav = $('#nav');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 const money = n => (typeof n === 'number' ? n.toLocaleString('ru-RU').replace(/\s/g, ' ') : String(n || '').trim()) + (n ? ' сум' : '');
+const fixS = v => { v = Number(String(v).replace(',', '.')) || 0; while (v > 5) v /= 10; return v; };
 const dots = s => { s = Math.round(s * 2) / 2; const f = Math.floor(s), h = s % 1 ? 1 : 0; return '●'.repeat(f) + (h ? '◐' : '') + '○'.repeat(Math.max(0, 5 - f - h)); };
 const strW = s => s <= 1.5 ? 'лёгкая' : s <= 2.5 ? 'лёгкая–средняя' : s <= 3 ? 'средняя' : s <= 4 ? 'средняя–крепкая' : 'крепкая';
 const stCls = st => st === 'нет' ? 'st-out' : st === 'мало' ? 'st-low' : 'st-in';
@@ -357,7 +358,7 @@ document.addEventListener('change', e => {
 
 (async function start() {
   if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor('#14110F'); tg.setBackgroundColor('#14110F'); tg.BackButton.onClick(() => { if (S.wk.picking) S.wk.picking = false; else if (S.wk.card) S.wk.card = null; else S.sub = null; render(); }); } catch (e) { } }
-  try { S.data = await loadData(); } catch (e) { scr.innerHTML = '<p class="err">Не удалось загрузить данные. Проверьте интернет и откройте приложение снова.</p>'; return; }
+  try { S.data = await loadData(); (S.data.cigars || []).forEach(c => { c.s = fixS(c.s); }); } catch (e) { scr.innerHTML = '<p class="err">Не удалось загрузить данные. Проверьте интернет и откройте приложение снова.</p>'; return; }
   await loadMe();
   const h = (location.hash || '').slice(1), sp = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
   const route = h || sp || '';
