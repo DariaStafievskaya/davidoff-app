@@ -262,7 +262,7 @@ function work() {
   <div class="lab">Бронь по телефону, из Instagram, от консьержа</div>
   <div class="card"><label class="mute" for="wn">Имя гостя</label><input class="in" id="wn" value="${esc(A.name)}"><label class="mute" for="wp">Телефон</label><input class="in" id="wp" type="tel" value="${esc(A.phone)}">
   <div class="row"><span class="mute">Время</span><select class="in" id="wt" style="width:auto">${T.map(t => `<option ${A.time === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
-  <div class="row"><span class="mute">Гостей</span><select class="in" id="wg" style="width:auto">${[1, 2, 3, 4, 5, 6, 8, 10, 12].map(g => `<option ${A.guests === g ? 'selected' : ''}>${g}</option>`).join('')}</select></div>
+  <div class="row"><span class="mute">Гостей</span><select class="in" id="wg" style="width:auto">${Array.from({ length: 15 }, (_, i) => i + 1).map(g => `<option ${A.guests === g ? 'selected' : ''}>${g}</option>`).join('')}</select></div>
   <div class="row"><span class="mute">Источник</span><select class="in" id="ws" style="width:auto">${['телефон', 'Instagram', 'консьерж', 'на месте'].map(s => `<option ${A.src === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
   <div class="chips">${zones.map(z => `<button class="chip" aria-pressed="${A.zone === z}" data-a="wz" data-v="${esc(z)}">${esc(z)}</button>`).join('')}</div>
   ${A.tables ? planHtml(A.tables.filter(t => t.zone === A.zone), A.zone, A.table, A.guests, 'wtb') : '<button class="btn2" data-a="wavail">Показать свободные столы</button>'}
@@ -333,7 +333,7 @@ async function act(a, el) {
     case 'unres': return run(async () => { await post('unreserve', { id }); await loadMe(); }, 'Резерв отменён');
     case 'bd': S.bk.date = v; S.bk.userDate = true; S.bk.err = ''; render(true); return refreshTables();
     case 'bt': S.bk.time = v; S.bk.err = ''; return refreshTables();
-    case 'bg': S.bk.guests = Math.max(1, Math.min(12, S.bk.guests + +v)); S.bk.table = ''; return render(true);
+    case 'bg': S.bk.guests = Math.max(1, Math.min(Math.max(12, ...(S.data.tables || []).map(t => t.max || 0)), S.bk.guests + +v)); S.bk.table = ''; return render(true);
     case 'bz': S.bk.zone = v; S.bk.table = ''; return render(true);
     case 'btb': S.bk.table = v; return render(true);
     case 'book': await askWrite(); return run(async () => { const r = await post('book', { date: S.bk.date, time: S.bk.time, guests: S.bk.guests, table: S.bk.table }); await loadMe(); S.bk.table = ''; await refreshTables(); toast(r.status === 'ожидает' ? 'Заявка отправлена менеджеру' : 'Стол забронирован. Подтверждение — в чате с ботом.'); });
