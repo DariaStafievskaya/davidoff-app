@@ -138,6 +138,33 @@ function deposit(zone, time) {
   if (/Lounge/.test(zone) && !['Gold', 'Platinum', 'Black'].includes(card)) return `Вход в Lounge без клубной карты — по депозиту ${late ? cfg('Депозит без карты после 18:00') + ' после' : cfg('Депозит без карты до 18:00') + ' до'} 18:00.`;
   return '';
 }
+
+// ---------- схема зала (по плану iiko) ----------
+const PLAN = {
+  f1: { ar: 0.7, k: 1.35, deco: [{ x: 85, y: 20, w: 24, h: 30, t: 'Бар' }], t: {
+    '101': [20, 20, 'r'], '102': [42, 20, 'r'], '105': [24, 66, 's'], '104': [44, 66, 's'], '103': [64, 66, 's'] } },
+  f2: { ar: 0.98, deco: [], t: {
+    '203': [10, 6, 'h'], '204': [34, 6, 'h'], '205': [58, 6, 'h'], '202': [7, 30, 'v'], '207': [41, 24, 'r'], '206': [65, 24, 'r'], '208': [26, 35, 'r'],
+    '209': [41, 47, 'v'], '210': [60, 47, 'v'], '211': [91, 46, 'v'], '212': [91, 63, 'v'], '214': [41, 65, 'r'], '213': [60, 65, 'r'], '215': [60, 86, 'o'] } },
+  f3: { ar: 0.55, deco: [], t: { 'Zino': [27, 50, 'room'], 'Churchill': [73, 50, 'room'] } }
+};
+const SH = { r: [12, 12], s: [13, 16], h: [17, 10], v: [9, 15], o: [19, 26], room: [40, 72] };
+function floorOf(zone) { return /1 этаж/.test(zone) ? 'f1' : /2 этаж/.test(zone) ? 'f2' : /3 этаж/.test(zone) ? 'f3' : ''; }
+function planHtml(tbl, zone, sel, guests, act) {
+  const F = PLAN[floorOf(zone)], placed = F ? tbl.filter(t => F.t[t.id]) : [], rest = tbl.filter(t => !placed.includes(t));
+  const btn = t => { const small = t.max < guests, dis = t.busy || small; return { dis, cls: (sel === t.id ? ' sel' : '') + (t.busy ? ' busy' : small ? ' small' : '') }; };
+  let h = '';
+  if (placed.length) {
+    h += `<div class="plan" style="padding-top:${F.ar * 100}%">` + F.deco.map(d => `<span class="pdeco" style="left:${d.x - d.w / 2}%;top:${d.y - d.h / 2}%;width:${d.w}%;height:${d.h}%">${esc(d.t)}</span>`).join('') +
+      placed.map(t => { const [x, y, f] = F.t[t.id], k = F.k || 1, w = SH[f][0] * k, hh = (f === 'r' || f === 's') ? w / F.ar : SH[f][1] * k, b = btn(t); return `<button class="ptb ${f}${b.cls}" style="left:${x - w / 2}%;top:${y - hh / 2}%;width:${w}%;height:${hh}%" data-a="${act}" data-v="${esc(t.id)}" ${b.dis ? 'disabled' : ''} aria-label="Стол ${esc(t.id)}, до ${t.max} гостей${t.busy ? ', занят' : ''}">${esc(t.id)}</button>`; }).join('') + '</div>';
+    h += '<div class="legend"><span><i class="lg free"></i>свободен</span><span><i class="lg selc"></i>выбран</span><span><i class="lg busyc"></i>занят</span><span><i class="lg smallc"></i>мало мест</span></div>';
+  }
+  if (rest.length) h += `<div class="grid3">${rest.map(t => { const b = btn(t); return `<button class="tbl${b.cls}" data-a="${act}" data-v="${esc(t.id)}" ${b.dis ? 'disabled' : ''}>${esc(t.id)}<small>${t.busy ? 'занят' : t.max < guests ? 'мало мест' : 'до ' + t.max + ' гост.'}</small></button>`; }).join('')}</div>`;
+  const s = tbl.find(t => t.id === sel);
+  if (s) h += `<p class="hint">Стол ${esc(s.id)} · до ${s.max} гостей${s.manual ? ' · подтверждает менеджер' : ''}</p>`;
+  else if (placed.length) h += '<p class="mute" style="margin:0;font-size:13px">Нажмите на стол на схеме.</p>';
+  return h;
+}
 function book() {
   const k = S.bk, days = Number(cfg('Бронь вперёд, дней')) || 30, D = Array.from({ length: Math.min(days, 21) }, (_, i) => dkey(addDays(i)));
   if (!k.date) k.date = D[0];
@@ -155,7 +182,7 @@ function book() {
   <div class="lab">Время</div><div class="chips">${T.map(t => `<button class="chip" aria-pressed="${k.time === t}" data-a="bt" data-v="${t}">${t}</button>`).join('') || '<p class="mute">На эту дату свободного времени нет.</p>'}</div>
   <div class="lab">Зона</div><div class="chips">${zones.map(z => `<button class="chip" aria-pressed="${k.zone === z}" data-a="bz" data-v="${esc(z)}">${esc(z)}</button>`).join('')}</div>
   <div class="lab">Столы на ${esc(k.time)}</div>
-  ${tbl ? `<div class="grid3">${tbl.map(t => { const small = t.max < k.guests, dis = t.busy || small; return `<button class="tbl ${k.table === t.id ? 'sel' : ''}" data-a="btb" data-v="${esc(t.id)}" ${dis ? 'disabled' : ''}>${esc(t.id)}<small>${t.busy ? 'занят' : small ? 'мало мест' : 'до ' + t.max + ' гост.'}</small></button>`; }).join('')}</div>` : '<p class="mute">Проверяем свободные столы…</p>'}
+  ${tbl ? planHtml(tbl, k.zone, k.table, k.guests, 'btb') : '<p class="mute">Проверяем свободные столы…</p>'}
   ${deposit(k.zone, k.time) ? `<p class="hint">${esc(deposit(k.zone, k.time))}</p>` : ''}
   ${k.err ? `<p class="err">${esc(k.err)}</p>` : ''}
   <button class="btn" data-a="book" ${k.table && !S.busy ? '' : 'disabled'}>${tbl && k.table && (tbl.find(t => t.id === k.table) || {}).manual ? 'Отправить заявку менеджеру' : 'Забронировать'}</button>`;
@@ -232,7 +259,7 @@ function work() {
   <div class="row"><span class="mute">Гостей</span><select class="in" id="wg" style="width:auto">${[1, 2, 3, 4, 5, 6, 8, 10, 12].map(g => `<option ${A.guests === g ? 'selected' : ''}>${g}</option>`).join('')}</select></div>
   <div class="row"><span class="mute">Источник</span><select class="in" id="ws" style="width:auto">${['телефон', 'Instagram', 'консьерж', 'на месте'].map(s => `<option ${A.src === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
   <div class="chips">${zones.map(z => `<button class="chip" aria-pressed="${A.zone === z}" data-a="wz" data-v="${esc(z)}">${esc(z)}</button>`).join('')}</div>
-  ${A.tables ? `<div class="grid3">${A.tables.filter(t => t.zone === A.zone).map(t => `<button class="tbl ${A.table === t.id ? 'sel' : ''}" data-a="wtb" data-v="${esc(t.id)}" ${t.busy || t.max < A.guests ? 'disabled' : ''}>${esc(t.id)}<small>${t.busy ? 'занят' : 'до ' + t.max}</small></button>`).join('')}</div>` : '<button class="btn2" data-a="wavail">Показать свободные столы</button>'}
+  ${A.tables ? planHtml(A.tables.filter(t => t.zone === A.zone), A.zone, A.table, A.guests, 'wtb') : '<button class="btn2" data-a="wavail">Показать свободные столы</button>'}
   <button class="btn" data-a="wadd" ${A.table && A.name && !S.busy ? '' : 'disabled'}>Внести бронь</button></div>`;
 }
 function vGuestCard() {
