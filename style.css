@@ -88,3 +88,11 @@ html,body{overflow-x:hidden;max-width:100%}
 .mn{font-size:14.5px;line-height:1.35;color:var(--ink);display:flex;flex-direction:column;gap:3px;min-width:0;overflow-wrap:anywhere}
 .md{font-size:12.5px;line-height:1.4;color:var(--dim)}
 .mp{font-size:13.5px;color:var(--gold2);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+
+.btn.sending{opacity:.75;display:flex;align-items:center;justify-content:center;gap:10px}
+.spin{width:16px;height:16px;border:2px solid rgba(20,17,15,.35);border-top-color:#14110F;border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.btn.done{display:flex;align-items:center;justify-content:center;gap:10px;background:transparent;border:1.5px solid var(--gold);color:var(--gold);cursor:default}
+.btn.done .ck{width:24px;height:24px;border-radius:50%;background:var(--gold);color:#14110F;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+.btn.done.pop{animation:pop .45s ease-out}
+@keyframes pop{0%{transform:scale(.94);background:rgba(201,169,110,.35)}60%{transform:scale(1.02)}100%{transform:scale(1);background:transparent}}

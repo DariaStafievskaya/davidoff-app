@@ -23,7 +23,7 @@ const lsSet = (k, v) => { try { ls.setItem(k, v); } catch (e) { } };
 
 const S = { tab: 'hum', sub: null, data: null, me: null, role: '', menuMode: 'kitchen', menuSec: '', q: '', f: 'all', brand: '',
   bk: { date: '', time: '', guests: 2, zone: '', table: '', tables: null, err: '' }, qz: { i: 0, a: [] }, rt: { r: 0, tags: [], note: '' },
-  wk: { mode: 'bk', date: '', day: null, guests: null, card: null, pick: { q: '', c: '', drink: '' }, add: { name: '', phone: '', time: '', guests: 2, zone: '', table: '', tables: null } }, busy: false };
+  wk: { mode: 'gs', date: '', day: null, guests: null, card: null, pick: { q: '', c: '', drink: '' }, add: { name: '', phone: '', time: '', guests: 2, zone: '', table: '', tables: null } }, busy: false };
 
 function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 3200); }
 async function post(a, body) {
@@ -98,9 +98,9 @@ function vCig(c) {
   ${c.desc ? `<p class="mute">${esc(c.desc)}</p>` : ''}
   ${c.pair ? `<div class="lab">С чем курить</div><div class="chips">${String(c.pair).split(';').map(x => `<span class="tag">${esc(x.trim())}</span>`).join('')}</div>` : ''}
   <div class="row"><span class="price" style="font-size:28px">${money(c.price)}</span><span class="mute">${esc(c.unit || 'за штуку')}</span></div>
-  ${r ? `<div class="card"><b>Отложено к ${esc(dlabel(r.date || days[0]).toLowerCase())}</b><span class="mute">${r.status === 'подтверждён' ? 'Консультант подтвердил — сигара ждёт вас.' : 'Консультант проверяет наличие.'}</span><button class="btn2 q" data-a="unres" data-id="${esc(r.id)}">Отменить резерв</button></div>`
+  ${r ? `<div class="btn done ${S.resJust === c.id ? 'pop' : ''}" role="status"><span class="ck">✓</span>${r.status === 'подтверждён' ? 'Сигара ждёт вас' : 'Отправлено консультанту'}</div><div class="card"><b>Отложено к ${esc(dlabel(r.date || days[0]).toLowerCase())}</b><span class="mute">${r.status === 'подтверждён' ? 'Консультант подтвердил наличие — сигара ждёт вас.' : 'Консультант проверит наличие и подтвердит. Статус — во вкладке «Дневник».'}</span><button class="btn2 q" data-a="unres" data-id="${esc(r.id)}">Отменить резерв</button></div>`
     : c.stock === 'нет' ? '<button class="btn" disabled>Нет в наличии</button>'
-    : `<div class="lab">Отложить к визиту</div><div class="hs">${days.map(d => `<button class="chip" aria-pressed="${S.resDate === d}" data-a="rd" data-v="${d}">${esc(dlabel(d))}</button>`).join('')}</div><button class="btn" data-a="res" data-id="${esc(c.id)}">Отложить к визиту</button><p class="hint">Резерв подтверждает консультант. Оплата — на месте, в бутике.</p>`}`;
+    : `<div class="lab">Отложить к визиту</div><div class="hs">${days.map(d => `<button class="chip" aria-pressed="${S.resDate === d}" data-a="rd" data-v="${d}" ${S.resSending ? 'disabled' : ''}>${esc(dlabel(d))}</button>`).join('')}</div>${S.resSending === c.id ? '<button class="btn sending" disabled><span class="spin"></span>Отправляем консультанту…</button>' : `<button class="btn" data-a="res" data-id="${esc(c.id)}">Отложить к визиту</button>`}<p class="hint">Резерв подтверждает консультант. Оплата — на месте, в бутике.</p>`}`;
 }
 function vQuiz() {
   const Q = [['Сколько у вас времени?', ['до 40 минут', 'около часа', 'весь вечер']], ['Какую крепость любите?', ['мягче', 'среднюю', 'покрепче']], ['Что будете пить?', ['виски или бурбон', 'ром', 'коньяк, вино, шампанское', 'кофе или чай']], ['Какой вкус ближе?', ['сливочный, ореховый', 'пряный, перечный', 'шоколад и кофе']]];
@@ -244,12 +244,11 @@ function diary() {
 // ---------- рабочий режим ----------
 function work() {
   const W = S.wk, D = [0, 1, 2, 3, 4, 5, 6].map(n => dkey(addDays(n))); if (!W.date) W.date = D[0];
-  const seg = `<div class="seg"><button aria-pressed="${W.mode === 'bk'}" data-a="wm" data-v="bk">Брони</button><button aria-pressed="${W.mode === 'gs'}" data-a="wm" data-v="gs">Гости</button><button aria-pressed="${W.mode === 'rs'}" data-a="wm" data-v="rs">Резервы</button></div>`;
+  const seg = `<div class="seg"><button aria-pressed="${W.mode === 'gs'}" data-a="wm" data-v="gs">Гости</button><button aria-pressed="${W.mode === 'rs'}" data-a="wm" data-v="rs">Резервы</button></div>`;
   if (W.card) return vGuestCard();
   if (W.mode === 'gs') {
-    return `<h2>Рабочий режим</h2>${seg}<button class="btn" data-a="scan">Сканировать QR гостя</button><div class="lab">Сегодня с бронью через приложение</div>
-    ${W.guests ? (W.guests.map(g => `<button class="card" data-a="gcard" data-v="${esc(g.tg)}"><b>${esc(g.name)}</b><span class="mute">${esc(g.time)} · стол ${esc(g.table)}</span></button>`).join('') || '<p class="mute">Пока никого.</p>') : '<p class="mute">Загрузка…</p>'}
-    <p class="hint">Гостя без брони находите по QR-коду из его дневника.</p>`;
+    return `<h2>Рабочий режим</h2>${seg}<button class="btn" data-a="scan">Сканировать QR гостя</button>
+    <p class="hint">Попросите гостя открыть «Дневник» → «Показать QR-код фумелье» и отсканируйте его: откроется карточка гостя, где можно отметить сигару.</p>`;
   }
   const day = W.day;
   if (W.mode === 'rs') return `<h2>Рабочий режим</h2>${seg}${day ? (day.reserves.map(r => `<div class="card"><div class="row"><b>${esc(r.name)}</b><span class="${r.status === 'подтверждён' ? 'st-in' : 'st-low'}">${esc(r.status)}</span></div><span class="mute">${esc(r.guest)}${r.date ? ' · к ' + esc(dlabel(r.date)).toLowerCase() : ''}</span>${r.status === 'ожидает' ? `<div class="row" style="justify-content:flex-start"><button class="btn2" data-a="rsst" data-id="${esc(r.id)}" data-v="подтверждён">Есть, отложили</button><button class="btn2 q" data-a="rsst" data-id="${esc(r.id)}" data-v="нет в наличии">Нет в наличии</button></div>` : `<button class="btn2 q" data-a="rsst" data-id="${esc(r.id)}" data-v="выдан">Выдан</button>`}</div>`).join('') || '<p class="mute">Резервов нет.</p>') : '<p class="mute">Загрузка…</p>'}`;
@@ -290,7 +289,7 @@ function vGuestCard() {
 async function loadWork() {
   const W = S.wk;
   try {
-    if (W.mode === 'gs') { W.guests = null; render(true); W.guests = await post('guests'); }
+    if (W.mode === 'gs') return;
     else { W.day = null; render(true); W.day = await post('staffDay', { date: W.date }); }
   } catch (e) { toast(e.message); }
   render(true);
@@ -302,7 +301,7 @@ function gate() {
 }
 function render(keep) {
   const y = keep ? scr.scrollTop : 0;
-  const tabs = [['menu', 'Меню'], ['hum', 'Хьюмидор'], ['book', 'Бронь'], ['ev', 'События'], ['diary', 'Дневник']]; if (S.role) tabs.push(['work', 'Работа']);
+  const tabs = [['menu', 'Меню'], ['hum', 'Хьюмидор'], ['ev', 'События'], ['diary', 'Дневник']]; if (S.role) tabs.push(['work', 'Работа']);
   const aged = lsGet('age21') || (S.me && S.me.consent);
   if (!aged) { scr.innerHTML = gate(); nav.innerHTML = ''; return; }
   const V = { menu: vMenu, hum: hum, book: book, ev: events, diary: diary, work: work }[S.tab] || hum;
@@ -329,7 +328,7 @@ async function act(a, el) {
     case 'quiz': S.qz = { i: 0, a: [] }; S.sub = { k: 'quiz' }; return render();
     case 'qa': S.qz.a.push(+el.dataset.i); S.qz.i++; return render();
     case 'rd': S.resDate = v; return render(true);
-    case 'res': await askWrite(); return run(async () => { await post('reserve', { cig: id, date: S.resDate }); await loadMe(); }, 'Отложено. Консультант подтвердит наличие.');
+    case 'res': await askWrite(); S.resSending = id; S.resJust = ''; return run(async () => { try { await post('reserve', { cig: id, date: S.resDate }); await loadMe(); S.resJust = id; } finally { S.resSending = ''; } }, 'Готово: сигара отложена');
     case 'unres': return run(async () => { await post('unreserve', { id }); await loadMe(); }, 'Резерв отменён');
     case 'bd': S.bk.date = v; S.bk.userDate = true; S.bk.err = ''; render(true); return refreshTables();
     case 'bt': S.bk.time = v; S.bk.err = ''; return refreshTables();
@@ -397,9 +396,9 @@ document.addEventListener('change', e => {
   const h = (location.hash || '').slice(1), sp = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
   const route = h || sp || '';
   if (/^rate=/.test(route) && S.me) { S.tab = 'diary'; S.sub = { k: 'rate', id: route.slice(5) }; }
-  else if (['menu', 'hum', 'book', 'ev', 'diary', 'work'].includes(route)) S.tab = route;
+  else if (['menu', 'hum', 'ev', 'diary', 'work'].includes(route)) S.tab = route;
   render();
-  if (S.tab === 'book') refreshTables();
+  
   if (S.tab === 'work') loadWork();
 })();
 }
