@@ -32,6 +32,8 @@ async function post(a, body) {
   const r = await fetch(API, { method: 'POST', body: JSON.stringify(Object.assign({ a, initData: tg.initData }, body || {})) });
   const j = await r.json(); if (!j.ok) throw new Error(j.error || 'Ошибка'); return j.data;
 }
+const loaderHtml = (t, sub) => `<div class="loader"><div class="ring"></div><p class="lt">${esc(t)}</p>${sub ? `<p class="ls">${esc(sub)}</p>` : ''}</div>`;
+function prepData(d) { (d.cigars || []).forEach(c => { c.s = fixS(c.s); }); return d; }
 async function loadData() {
   try { if (API) { const r = await fetch(API + '?a=data'); const j = await r.json(); if (j.ok) return j.data; } } catch (e) { }
   const r = await fetch('data.json?v=1'); return r.json();
@@ -197,11 +199,21 @@ async function refreshTables() {
   try { k.tables = await post('avail', { date: k.date, time: k.time }); } catch (e) { k.err = e.message; k.tables = []; }
   render(true);
 }
+const IC = {
+  pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+  ig: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"/></svg>'
+};
 function events() {
   const E = S.data.events || [], regs = (S.me && S.me.regs) || [];
-  return `<h2>События</h2>${E.length ? E.map(e => `<div class="card"><span class="lab">${esc(dlabel(e.date))} · ${esc(e.time)}</span><b style="font-size:16px">${esc(e.name)}</b>${e.desc ? `<span class="mute">${esc(e.desc)}</span>` : ''}${e.who && e.who !== 'Все гости' ? `<span class="st-low">${esc(e.who)}</span>` : ''}${e.price && Number(String(e.price).replace(/\D/g, '')) ? `<span class="mute">${esc(money(Number(String(e.price).replace(/\D/g, ''))))}</span>` : ''}
-   ${e.open ? (regs.includes(e.id) ? '<span class="st-in">Вы записаны</span>' : `<button class="btn2" data-a="ev" data-id="${esc(e.id)}">Записаться</button>`) : ''}</div>`).join('') : '<p class="mute">Ближайшие события появятся здесь.</p>'}
-  <div class="card"><b>${esc(cfg('Название'))}</b><span class="mute">${esc(cfg('Адрес'))}</span><span class="mute">Вс–чт ${esc(cfg('Открытие вс–чт'))}–${esc(cfg('Закрытие вс–чт'))} · пт–сб ${esc(cfg('Открытие пт–сб'))}–${esc(cfg('Закрытие пт–сб'))}</span><span class="mute">${esc(cfg('Телефон'))} · ${esc(cfg('Instagram'))}</span></div>
+  return `<h2>Живая музыка</h2><p class="mute" style="margin:-6px 0 4px">Вечера в Davidoff of Tashkent</p>${E.length ? E.map(e => { const dt = new Date(e.date + 'T12:00:00'), M = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'], W = ['вс','пн','вт','ср','чт','пт','сб']; return `<div class="card evc"><div class="evd"><span class="evn">${dt.getDate()}</span><span class="evm">${M[dt.getMonth()].slice(0, 3)}</span><span class="evw">${W[dt.getDay()]}</span></div><div class="evb"><span class="evt">${esc(e.time)}${dlabel(e.date) === 'Сегодня' ? ' · сегодня' : ''}</span><b class="evh">${esc(e.name)}</b>${e.desc ? `<span class="mute" style="font-size:13.5px;line-height:1.45">${esc(e.desc)}</span>` : ''}${e.who && e.who !== 'Все гости' ? `<span class="st-low">${esc(e.who)}</span>` : ''}${e.price && Number(String(e.price).replace(/\D/g, '')) ? `<span class="mute">${esc(money(Number(String(e.price).replace(/\D/g, ''))))}</span>` : ''}
+   ${e.open ? (regs.includes(e.id) ? '<span class="st-in">Вы записаны</span>' : `<button class="btn2" data-a="ev" data-id="${esc(e.id)}">Записаться</button>`) : ''}</div></div>`; }).join('') : '<p class="mute">Ближайшие события появятся здесь.</p>'}
+  <div class="card contact"><b>${esc(cfg('Название'))}</b>
+  <span class="ci">${IC.pin}<span>${esc(cfg('Адрес'))}</span></span>
+  <span class="ci">${IC.clock}<span>Вс–чт ${esc(cfg('Открытие вс–чт'))}–${esc(cfg('Закрытие вс–чт'))} · пт–сб ${esc(cfg('Открытие пт–сб'))}–${esc(cfg('Закрытие пт–сб'))}</span></span>
+  <a class="ci lk" href="tel:${esc(String(cfg('Телефон')).replace(/[^\d+]/g, ''))}">${IC.phone}<span>${esc(cfg('Телефон'))}</span></a>
+  <button class="ci lk" data-a="ig">${IC.ig}<span>${esc(cfg('Instagram'))}</span></button></div>
   <p class="credit">Создано для Davidoff of Tashkent<br><button class="link" data-a="dev">@daria_stafievskaya</button></p>`;
 }
 function vRate() {
@@ -213,7 +225,9 @@ function vRate() {
   <div class="lab">Оценка</div><div class="stars">${[1, 2, 3, 4, 5].map(n => `<button class="${n <= R.r ? 'on' : ''}" data-a="rs" data-v="${n}" aria-label="Оценка ${n}">★</button>`).join('')}</div>
   <div class="lab">Что почувствовали</div><div class="chips">${tags.map(n => `<button class="chip" aria-pressed="${R.tags.includes(n)}" data-a="rtag" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>
   <label class="lab" for="rno">Заметка для себя</label><textarea class="in" id="rno" rows="3" placeholder="Например: взять на день рождения">${esc(R.note)}</textarea>
-  <button class="btn" data-a="rsave" ${R.r && !S.busy ? '' : 'disabled'}>Сохранить в дневник</button>`;
+  <button class="btn" data-a="rsave" ${R.r && !S.busy ? '' : 'disabled'}>Сохранить в дневник</button>
+  <button class="btn2" data-a="rlater" ${S.busy ? 'disabled' : ''}>Оценить завтра</button>
+  <p class="hint" style="text-align:center">Лучше оценить сегодня, пока вкус свежий. Если не до этого — напомним завтра.</p>`;
 }
 function vAdd() {
   const K = S.add || (S.add = { q: '', c: '', drink: '', r: 0 });
@@ -227,6 +241,7 @@ function diary() {
   if (S.sub && S.sub.k === 'rate') return vRate();
   if (S.sub && S.sub.k === 'add') return vAdd();
   if (S.sub && S.sub.k === 'qr') return `<button class="back" data-a="back">← Дневник</button><h2>Ваша карта гостя</h2><p class="mute">Покажите QR-код фумелье — он отметит сигару в вашем дневнике.</p><div class="qr" id="qrbox"></div>`;
+  if (S.meLoading && !S.me) return loaderHtml('Загружаем ваш кабинет', 'Дневник, оценки и отложенные сигары');
   if (!API || !IN_TG || !S.me) return `<h2>Сигарный дневник</h2><div class="card"><b>Дневник работает внутри Telegram</b><span class="mute">Откройте приложение через бота: здесь появятся выкуренные сигары, ваши оценки и подбор по вкусу.</span></div>`;
   const P = prof(), D = S.me.diary, pend = D.filter(e => !e.r), pk = picks();
   return `<h2>Мой сигарный дневник</h2>
@@ -337,11 +352,13 @@ async function act(a, el) {
     case 'btb': S.bk.table = v; return render(true);
     case 'book': await askWrite(); return run(async () => { const r = await post('book', { date: S.bk.date, time: S.bk.time, guests: S.bk.guests, table: S.bk.table }); await loadMe(); S.bk.table = ''; await refreshTables(); toast(r.status === 'ожидает' ? 'Заявка отправлена менеджеру' : 'Стол забронирован. Подтверждение — в чате с ботом.'); });
     case 'bcancel': if (tg && tg.showConfirm) { const ok = await new Promise(r => tg.showConfirm('Отменить бронь?', r)); if (!ok) return; } return run(async () => { await post('cancel', { id }); await loadMe(); refreshTables(); }, 'Бронь отменена');
+    case 'ig': { const u = 'https://instagram.com/' + String(cfg('Instagram')).replace(/^@/, ''); if (tg && tg.openLink) tg.openLink(u); else window.open(u, '_blank'); return; }
     case 'dev': { const u = 'https://t.me/daria_stafievskaya'; if (tg && tg.openTelegramLink) tg.openTelegramLink(u); else window.open(u, '_blank'); return; }
     case 'ev': await askWrite(); return run(async () => { await post('event', { id }); await loadMe(); }, 'Вы записаны');
     case 'rate': S.sub = { k: 'rate', id }; S.rt = { r: 0, tags: [], note: '' }; return render();
     case 'rs': S.rt.r = +v; return render(true);
     case 'rtag': { const t = S.rt.tags; t.includes(v) ? t.splice(t.indexOf(v), 1) : t.push(v); return render(true); }
+    case 'rlater': return run(async () => { S.me = await post('rateLater', { id: S.sub.id }); S.sub = null; }, 'Хорошо, напомним завтра');
     case 'rsave': return run(async () => { S.me = await post('rate', { id: S.sub.id, r: S.rt.r, tags: S.rt.tags, note: S.rt.note }); S.sub = null; }, 'Сохранено в дневник');
     case 'add': S.add = { q: '', c: '', r: 0 }; S.sub = { k: 'add' }; return render();
     case 'ac': S.add.c = v; return render(true);
@@ -391,14 +408,29 @@ document.addEventListener('change', e => {
 
 (async function start() {
   if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor('#14110F'); tg.setBackgroundColor('#14110F'); tg.BackButton.onClick(() => { if (S.wk.picking) S.wk.picking = false; else if (S.wk.card) S.wk.card = null; else S.sub = null; render(); }); } catch (e) { } }
-  try { S.data = await loadData(); (S.data.cigars || []).forEach(c => { c.s = fixS(c.s); }); } catch (e) { scr.innerHTML = '<p class="err">Не удалось загрузить данные. Проверьте интернет и откройте приложение снова.</p>'; return; }
-  await loadMe();
   const h = (location.hash || '').slice(1), sp = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
   const route = h || sp || '';
-  if (/^rate=/.test(route) && S.me) { S.tab = 'diary'; S.sub = { k: 'rate', id: route.slice(5) }; }
-  else if (['menu', 'hum', 'ev', 'diary', 'work'].includes(route)) S.tab = route;
-  render();
-  
+  const msgs = [['Загружаем актуальные остатки', 'Хьюмидор, меню и барная карта'], ['Открываем ваш кабинет', 'Дневник и отложенные сигары'], ['Почти готово', '']];
+  let mi = 0; scr.innerHTML = loaderHtml(...msgs[0]);
+  const tick = setInterval(() => { mi = Math.min(mi + 1, msgs.length - 1); const l = scr.querySelector('.loader'); if (l) l.outerHTML = loaderHtml(...msgs[mi]); }, 2200);
+  let cached = null; try { cached = JSON.parse(lsGet('dataCache') || 'null'); } catch (e) { }
+  S.meLoading = !!(API && IN_TG);
+  const pData = loadData().then(d => { lsSet('dataCache', JSON.stringify(d)); return d; });
+  const pMe = loadMe().finally(() => { S.meLoading = false; });
+  const applyRoute = () => {
+    if (/^rate=/.test(route) && S.me) { S.tab = 'diary'; S.sub = { k: 'rate', id: route.slice(5) }; }
+    else if (['menu', 'hum', 'ev', 'diary', 'work'].includes(route)) S.tab = route;
+  };
+  let shown = false;
+  if (cached && cached.cigars) {
+    S.data = prepData(cached); clearInterval(tick); applyRoute(); render(); shown = true;
+  }
+  try { S.data = prepData(await pData); }
+  catch (e) { clearInterval(tick); if (!shown) { scr.innerHTML = '<div class="loader"><p class="lt">Не удалось загрузить данные</p><p class="ls">Проверьте интернет и откройте приложение снова.</p></div>'; return; } }
+  if (!shown) { clearInterval(tick); applyRoute(); render(); shown = true; } else render(true);
+  await pMe;
+  if (/^rate=/.test(route) && S.me && !(S.sub && S.sub.k === 'rate')) applyRoute();
+  render(true);
   if (S.tab === 'work') loadWork();
 })();
 }
