@@ -86,8 +86,8 @@ function vMenu() {
   return `<h2>Меню</h2><div class="seg"><button aria-pressed="${S.menuMode === 'kitchen'}" data-a="mm" data-v="kitchen">Кухня</button><button aria-pressed="${S.menuMode === 'bar'}" data-a="mm" data-v="bar">Бар</button></div>
   <div class="hs"><button class="chip" aria-pressed="${!S.menuSec}" data-a="ms" data-v="">Всё</button>${secs.map(s => `<button class="chip" aria-pressed="${S.menuSec === s}" data-a="ms" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div>
   <p class="hint" style="margin:0">Цены в сумах</p>
-  ${Object.entries(by).map(([s, it]) => `<div class="lab">${esc(s)}</div><div class="card mlist">${it.map(x => `<div class="mi"><span class="mn">${esc(x.name)}${x.desc ? `<span class="md">${esc(x.desc)}</span>` : ''}</span><span class="mp">${x.price ? esc(mprice(x.price)) : ''}</span></div>`).join('')}</div>`).join('')}
-  ${S.menuMode === 'kitchen' ? '<p class="hint">Пожалуйста, сообщите официанту о пищевой аллергии.</p>' : ''}`;
+  ${Object.entries(by).map(([s, it]) => `<div class="lab ${/новогодн/i.test(s) ? 'ny' : ''}">${/новогодн/i.test(s) ? '✦ ' : ''}${esc(s)}</div><div class="card mlist ${/новогодн/i.test(s) ? 'nyc' : ''}">${it.map(x => `<div class="mi"><span class="mn">${esc(x.name)}${x.desc ? `<span class="md">${esc(x.desc)}</span>` : ''}</span><span class="mp">${x.price ? esc(mprice(x.price)) : ''}</span></div>`).join('')}</div>`).join('')}
+  ${S.menuMode === 'kitchen' ? '<p class="hint">Пожалуйста, сообщите официанту о пищевой аллергии.<br>При обслуживании более 6 персон сервис 15%.</p>' : ''}`;
 }
 function vCig(c) {
   const r = S.me && S.me.reserves.find(x => x.cig === c.id);
