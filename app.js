@@ -86,7 +86,7 @@ function vMenu() {
   return `<h2>Меню</h2><div class="seg"><button aria-pressed="${S.menuMode === 'kitchen'}" data-a="mm" data-v="kitchen">Кухня</button><button aria-pressed="${S.menuMode === 'bar'}" data-a="mm" data-v="bar">Бар</button></div>
   <div class="hs"><button class="chip" aria-pressed="${!S.menuSec}" data-a="ms" data-v="">Всё</button>${secs.map(s => `<button class="chip" aria-pressed="${S.menuSec === s}" data-a="ms" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div>
   <p class="hint" style="margin:0">Цены в сумах</p>
-  ${Object.entries(by).map(([s, it]) => `<div class="lab ${/новогодн/i.test(s) ? 'ny' : ''}">${/новогодн/i.test(s) ? '✦ ' : ''}${esc(s)}</div><div class="card mlist ${/новогодн/i.test(s) ? 'nyc' : ''}">${it.map(x => `<div class="mi"><span class="mn">${esc(x.name)}${x.desc ? `<span class="md">${esc(x.desc)}</span>` : ''}</span><span class="mp">${x.price ? esc(mprice(x.price)) : ''}</span></div>`).join('')}</div>`).join('')}
+  ${Object.entries(by).map(([s, it]) => `<div class="lab ${/новогодн/i.test(s) ? 'ny' : ''}">${/новогодн/i.test(s) ? '✦ ' : ''}${esc(s)}</div><div class="card mlist ${/новогодн/i.test(s) ? 'nyc' : ''}">${it.map(x => `<div class="mi${foodImg(x.id) ? ' wp' : ''}">${foodImg(x.id) ? `<button class="mth" data-a="ph" data-v="${foodImg(x.id)}" data-t="${esc(x.name)}" aria-label="Фото: ${esc(x.name)}"><img src="${foodImg(x.id)}" alt="" loading="lazy"></button>` : ''}<span class="mn">${esc(x.name)}${x.desc ? `<span class="md">${esc(x.desc)}</span>` : ''}</span><span class="mp">${x.price ? esc(mprice(x.price)) : ''}</span></div>`).join('')}</div>`).join('')}
   ${S.menuMode === 'kitchen' ? '<p class="hint">Пожалуйста, сообщите официанту о пищевой аллергии.<br>При обслуживании более 6 персон сервис 15%.</p>' : ''}`;
 }
 function vCig(c) {
@@ -205,9 +205,21 @@ const IC = {
   phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
   ig: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"/></svg>'
 };
+const GAL = [['l4', 'Lounge · 2 этаж'], ['l2', 'Lounge · 2 этаж'], ['l1', 'Lounge · 2 этаж'], ['l3', 'Кафе · 1 этаж'], ['b2', 'Бутик Davidoff · 1 этаж'], ['b1', 'Бутик Davidoff · 1 этаж'], ['w1', 'Бутик элитного алкоголя · 1 этаж'], ['l5', 'Приватная зона'], ['z1', 'VIP-кабинет Zino · 3 этаж'], ['c2', 'VIP-кабинет Churchill · 3 этаж'], ['c1', 'VIP-кабинет Churchill · 3 этаж']];
+const FOOD = new Set(['M006', 'M008', 'M010', 'M013', 'M014', 'M016', 'M018', 'M019', 'M020', 'M022', 'M024', 'M025', 'M026', 'M027', 'M028', 'M031', 'M032', 'M033', 'M039', 'M040', 'M042']);
+const foodImg = id => FOOD.has(id) ? 'img/food/' + id + '.jpg' : '';
+function galleryHtml() {
+  return `<div class="gal">${GAL.map(([k, c]) => `<button class="gi" data-a="ph" data-v="img/int/${k}.jpg" data-t="${esc(c)}"><img src="img/int/${k}.jpg" alt="${esc(c)}" loading="lazy"><span>${esc(c)}</span></button>`).join('')}</div>`;
+}
+function openPhoto(src, cap) {
+  const o = document.createElement('div'); o.className = 'pv';
+  o.innerHTML = `<img src="${esc(src)}" alt=""><p>${esc(cap || '')}</p><button aria-label="Закрыть">✕</button>`;
+  const close = () => { o.remove(); if (tg && tg.BackButton && !S.sub) try { tg.BackButton.hide(); } catch (e) { } };
+  o.addEventListener('click', close); document.body.appendChild(o);
+}
 function events() {
   const E = S.data.events || [], regs = (S.me && S.me.regs) || [];
-  return `<h2>Живая музыка</h2><p class="mute" style="margin:-6px 0 4px">Вечера в Davidoff of Tashkent</p>${E.length ? E.map(e => { const dt = new Date(e.date + 'T12:00:00'), M = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'], W = ['вс','пн','вт','ср','чт','пт','сб']; return `<div class="card evc"><div class="evd"><span class="evn">${dt.getDate()}</span><span class="evm">${M[dt.getMonth()].slice(0, 3)}</span><span class="evw">${W[dt.getDay()]}</span></div><div class="evb"><span class="evt">${esc(e.time)}${dlabel(e.date) === 'Сегодня' ? ' · сегодня' : ''}</span><b class="evh">${esc(e.name)}</b>${e.desc ? `<span class="mute" style="font-size:13.5px;line-height:1.45">${esc(e.desc)}</span>` : ''}${e.who && e.who !== 'Все гости' ? `<span class="st-low">${esc(e.who)}</span>` : ''}${e.price && Number(String(e.price).replace(/\D/g, '')) ? `<span class="mute">${esc(money(Number(String(e.price).replace(/\D/g, ''))))}</span>` : ''}
+  return `<h2>Davidoff of Tashkent</h2><p class="mute" style="margin:-6px 0 2px">Бутик, лаунж и VIP-кабинеты на трёх этажах</p>${galleryHtml()}<div class="lab" style="margin-top:10px">Живая музыка</div>${E.length ? E.map(e => { const dt = new Date(e.date + 'T12:00:00'), M = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'], W = ['вс','пн','вт','ср','чт','пт','сб']; return `<div class="card evc"><div class="evd"><span class="evn">${dt.getDate()}</span><span class="evm">${M[dt.getMonth()].slice(0, 3)}</span><span class="evw">${W[dt.getDay()]}</span></div><div class="evb"><span class="evt">${esc(e.time)}${dlabel(e.date) === 'Сегодня' ? ' · сегодня' : ''}</span><b class="evh">${esc(e.name)}</b>${e.desc ? `<span class="mute" style="font-size:13.5px;line-height:1.45">${esc(e.desc)}</span>` : ''}${e.who && e.who !== 'Все гости' ? `<span class="st-low">${esc(e.who)}</span>` : ''}${e.price && Number(String(e.price).replace(/\D/g, '')) ? `<span class="mute">${esc(money(Number(String(e.price).replace(/\D/g, ''))))}</span>` : ''}
    ${e.open ? (regs.includes(e.id) ? '<span class="st-in">Вы записаны</span>' : `<button class="btn2" data-a="ev" data-id="${esc(e.id)}">Записаться</button>`) : ''}</div></div>`; }).join('') : '<p class="mute">Ближайшие события появятся здесь.</p>'}
   <div class="card contact"><b>${esc(cfg('Название'))}</b>
   <span class="ci">${IC.pin}<span>${esc(cfg('Адрес'))}</span></span>
@@ -316,7 +328,7 @@ function gate() {
 }
 function render(keep) {
   const y = keep ? scr.scrollTop : 0;
-  const tabs = [['menu', 'Меню'], ['hum', 'Хьюмидор'], ['ev', 'События'], ['diary', 'Дневник']]; if (S.role) tabs.push(['work', 'Работа']);
+  const tabs = [['menu', 'Меню'], ['hum', 'Хьюмидор'], ['ev', 'О нас'], ['diary', 'Дневник']]; if (S.role) tabs.push(['work', 'Работа']);
   const aged = lsGet('age21') || (S.me && S.me.consent);
   if (!aged) { scr.innerHTML = gate(); nav.innerHTML = ''; return; }
   const V = { menu: vMenu, hum: hum, book: book, ev: events, diary: diary, work: work }[S.tab] || hum;
@@ -353,6 +365,7 @@ async function act(a, el) {
     case 'book': await askWrite(); return run(async () => { const r = await post('book', { date: S.bk.date, time: S.bk.time, guests: S.bk.guests, table: S.bk.table }); await loadMe(); S.bk.table = ''; await refreshTables(); toast(r.status === 'ожидает' ? 'Заявка отправлена менеджеру' : 'Стол забронирован. Подтверждение — в чате с ботом.'); });
     case 'bcancel': if (tg && tg.showConfirm) { const ok = await new Promise(r => tg.showConfirm('Отменить бронь?', r)); if (!ok) return; } return run(async () => { await post('cancel', { id }); await loadMe(); refreshTables(); }, 'Бронь отменена');
     case 'ig': { const u = 'https://instagram.com/' + String(cfg('Instagram')).replace(/^@/, ''); if (tg && tg.openLink) tg.openLink(u); else window.open(u, '_blank'); return; }
+    case 'ph': return openPhoto(v, el.dataset.t);
     case 'dev': { const u = 'https://t.me/daria_stafievskaya'; if (tg && tg.openTelegramLink) tg.openTelegramLink(u); else window.open(u, '_blank'); return; }
     case 'ev': await askWrite(); return run(async () => { await post('event', { id }); await loadMe(); }, 'Вы записаны');
     case 'rate': S.sub = { k: 'rate', id }; S.rt = { r: 0, tags: [], note: '' }; return render();
