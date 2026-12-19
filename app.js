@@ -201,7 +201,7 @@ const IC = {
   ig: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"/></svg>'
 };
 const GAL = [['l4', 'Lounge · 2 этаж'], ['l2', 'Lounge · 2 этаж'], ['l1', 'Lounge · 2 этаж'], ['l3', 'Кафе · 1 этаж'], ['b2', 'Бутик Davidoff · 1 этаж'], ['b1', 'Бутик Davidoff · 1 этаж'], ['w1', 'Бутик элитного алкоголя · 1 этаж'], ['l5', 'Приватная зона'], ['z1', 'VIP-кабинет Zino · 3 этаж'], ['c2', 'VIP-кабинет Churchill · 3 этаж'], ['c1', 'VIP-кабинет Churchill · 3 этаж']];
-const FOOD = new Set(['M006', 'M008', 'M010', 'M013', 'M014', 'M016', 'M018', 'M019', 'M020', 'M022', 'M024', 'M025', 'M026', 'M027', 'M028', 'M031', 'M032', 'M033', 'M039', 'M040', 'M042']);
+const FOOD = new Set(['M006', 'M008', 'M010', 'M013', 'M014', 'M015', 'M016', 'M018', 'M019', 'M021', 'M022', 'M024', 'M025', 'M026', 'M027', 'M028', 'M032', 'M039', 'M040', 'M042']);
 const foodImg = id => FOOD.has(id) ? 'img/food_' + id + '.jpg' : '';
 function galleryHtml() {
   return `<div class="gal">${GAL.map(([k, c]) => `<button class="gi" data-a="ph" data-v="img/int_${k}.jpg" data-t="${esc(c)}"><img src="img/int_${k}.jpg" alt="${esc(c)}" loading="lazy"><span>${esc(c)}</span></button>`).join('')}</div>`;
