@@ -90,9 +90,6 @@ function vMenu() {
   ${S.menuMode === 'kitchen' ? '<p class="hint">Пожалуйста, сообщите официанту о пищевой аллергии.<br>При обслуживании более 6 персон сервис 15%.</p>' : ''}`;
 }
 function vCig(c) {
-  const r = S.me && S.me.reserves.find(x => x.cig === c.id);
-  const days = [0, 1, 2, 3, 4, 5, 6].map(n => dkey(addDays(n)));
-  S.resDate = S.resDate || days[0];
   return `<button class="back" data-a="back">← Хьюмидор</button><img class="hero" src="${esc(img(c))}" alt="${esc(c.name)}">
   <div class="lab">${esc(c.brand)} · ${esc(c.line)}</div><h2>${esc(c.name)}</h2>
   <div class="card"><div class="row"><span class="mute">Формат</span><span>${esc(c.fmt)}${c.len ? ' · ' + esc(c.len) + ' × ' + esc(c.ring) : ''}</span></div>${c.time ? `<div class="row"><span class="mute">Время курения</span><span>${esc(c.time)} мин</span></div>` : ''}${c.s ? `<div class="row"><span class="mute">Крепость</span><span><span class="dots">${dots(c.s)}</span> ${strW(c.s)}</span></div>` : ''}${c.wrapper ? `<div class="row"><span class="mute">Покровный лист</span><span>${esc(c.wrapper)}</span></div>` : ''}<div class="row"><span class="mute">Наличие</span><span class="${stCls(c.stock)}">${esc(stTxt(c.stock))}</span></div></div>
@@ -100,9 +97,7 @@ function vCig(c) {
   ${c.desc ? `<p class="mute">${esc(c.desc)}</p>` : ''}
   ${c.pair ? `<div class="lab">С чем курить</div><div class="chips">${String(c.pair).split(';').map(x => `<span class="tag">${esc(x.trim())}</span>`).join('')}</div>` : ''}
   <div class="row"><span class="price" style="font-size:28px">${money(c.price)}</span><span class="mute">${esc(c.unit || 'за штуку')}</span></div>
-  ${r ? `<div class="btn done ${S.resJust === c.id ? 'pop' : ''}" role="status"><span class="ck">✓</span>${r.status === 'подтверждён' ? 'Сигара ждёт вас' : 'Отправлено консультанту'}</div><div class="card"><b>Отложено к ${esc(dlabel(r.date || days[0]).toLowerCase())}</b><span class="mute">${r.status === 'подтверждён' ? 'Консультант подтвердил наличие — сигара ждёт вас.' : 'Консультант проверит наличие и подтвердит. Статус — во вкладке «Дневник».'}</span><button class="btn2 q" data-a="unres" data-id="${esc(r.id)}">Отменить резерв</button></div>`
-    : c.stock === 'нет' ? '<button class="btn" disabled>Нет в наличии</button>'
-    : `<div class="lab">Отложить к визиту</div><div class="hs">${days.map(d => `<button class="chip" aria-pressed="${S.resDate === d}" data-a="rd" data-v="${d}" ${S.resSending ? 'disabled' : ''}>${esc(dlabel(d))}</button>`).join('')}</div>${S.resSending === c.id ? '<button class="btn sending" disabled><span class="spin"></span>Отправляем консультанту…</button>' : `<button class="btn" data-a="res" data-id="${esc(c.id)}">Отложить к визиту</button>`}<p class="hint">Резерв подтверждает консультант. Оплата — на месте, в бутике.</p>`}`;
+  ${c.stock === 'нет' ? '<p class="hint">Сейчас нет в наличии</p>' : '<p class="hint">Выбрать и купить сигару можно в бутике — фумелье поможет с выбором.</p>'}`;
 }
 function vQuiz() {
   const Q = [['Сколько у вас времени?', ['до 40 минут', 'около часа', 'весь вечер']], ['Какую крепость любите?', ['мягче', 'среднюю', 'покрепче']], ['Что будете пить?', ['виски или бурбон', 'ром', 'коньяк, вино, шампанское', 'кофе или чай']], ['Какой вкус ближе?', ['сливочный, ореховый', 'пряный, перечный', 'шоколад и кофе']]];
@@ -207,9 +202,9 @@ const IC = {
 };
 const GAL = [['l4', 'Lounge · 2 этаж'], ['l2', 'Lounge · 2 этаж'], ['l1', 'Lounge · 2 этаж'], ['l3', 'Кафе · 1 этаж'], ['b2', 'Бутик Davidoff · 1 этаж'], ['b1', 'Бутик Davidoff · 1 этаж'], ['w1', 'Бутик элитного алкоголя · 1 этаж'], ['l5', 'Приватная зона'], ['z1', 'VIP-кабинет Zino · 3 этаж'], ['c2', 'VIP-кабинет Churchill · 3 этаж'], ['c1', 'VIP-кабинет Churchill · 3 этаж']];
 const FOOD = new Set(['M006', 'M008', 'M010', 'M013', 'M014', 'M016', 'M018', 'M019', 'M020', 'M022', 'M024', 'M025', 'M026', 'M027', 'M028', 'M031', 'M032', 'M033', 'M039', 'M040', 'M042']);
-const foodImg = id => FOOD.has(id) ? 'img/food/' + id + '.jpg' : '';
+const foodImg = id => FOOD.has(id) ? 'img/food_' + id + '.jpg' : '';
 function galleryHtml() {
-  return `<div class="gal">${GAL.map(([k, c]) => `<button class="gi" data-a="ph" data-v="img/int/${k}.jpg" data-t="${esc(c)}"><img src="img/int/${k}.jpg" alt="${esc(c)}" loading="lazy"><span>${esc(c)}</span></button>`).join('')}</div>`;
+  return `<div class="gal">${GAL.map(([k, c]) => `<button class="gi" data-a="ph" data-v="img/int_${k}.jpg" data-t="${esc(c)}"><img src="img/int_${k}.jpg" alt="${esc(c)}" loading="lazy"><span>${esc(c)}</span></button>`).join('')}</div>`;
 }
 function openPhoto(src, cap) {
   const o = document.createElement('div'); o.className = 'pv';
@@ -253,7 +248,7 @@ function diary() {
   if (S.sub && S.sub.k === 'rate') return vRate();
   if (S.sub && S.sub.k === 'add') return vAdd();
   if (S.sub && S.sub.k === 'qr') return `<button class="back" data-a="back">← Дневник</button><h2>Ваша карта гостя</h2><p class="mute">Покажите QR-код фумелье — он отметит сигару в вашем дневнике.</p><div class="qr" id="qrbox"></div>`;
-  if (S.meLoading && !S.me) return loaderHtml('Загружаем ваш кабинет', 'Дневник, оценки и отложенные сигары');
+  if (S.meLoading && !S.me) return loaderHtml('Загружаем ваш кабинет', 'Дневник и оценки');
   if (!API || !IN_TG || !S.me) return `<h2>Сигарный дневник</h2><div class="card"><b>Дневник работает внутри Telegram</b><span class="mute">Откройте приложение через бота: здесь появятся выкуренные сигары, ваши оценки и подбор по вкусу.</span></div>`;
   const P = prof(), D = S.me.diary, pend = D.filter(e => !e.r), pk = picks();
   return `<h2>Мой сигарный дневник</h2>
@@ -262,7 +257,6 @@ function diary() {
   <button class="btn2" data-a="qr">Показать QR-код фумелье</button></div>
   ${pend.map(e => `<button class="card" style="border-color:var(--gold)" data-a="rate" data-id="${esc(e.id)}"><span class="lab" style="color:var(--gold)">Ждёт вашей оценки</span><b>${esc(e.name)}</b><span class="mute">${esc(dlabel(e.date))}</span></button>`).join('')}
   ${P.like.length ? `<div class="lab">Ваш вкус</div><p style="margin:0;font-size:14px">Любимая крепость: ${strW(P.avgS)} <span class="dots">${dots(P.avgS)}</span></p><div class="chips">${P.top.map(n => `<span class="tag">${esc(n)}</span>`).join('')}</div>` : ''}
-  ${S.me.reserves.length ? `<div class="lab">Отложено к визиту</div>${S.me.reserves.map(r => `<div class="card"><div class="row"><b>${esc(r.name)}</b><span class="${r.status === 'подтверждён' ? 'st-in' : 'st-low'}">${r.status === 'подтверждён' ? 'ждёт вас' : 'проверяем'}</span></div>${r.date ? `<span class="mute">${esc(dlabel(r.date))}</span>` : ''}</div>`).join('')}` : ''}
   ${pk.length ? `<div class="lab">Подобрано по дневнику</div>${pk.map(x => cigCard(x.c, `<span style="font-size:12.5px">${x.ov.length ? 'Общее с любимыми: ' + esc(x.ov.slice(0, 3).join(', ')) : 'Похожая крепость'}</span>`)).join('')}` : ''}
   <div class="row"><span class="lab">История</span><button class="btn2 q" data-a="add">+ Добавить</button></div>
   ${D.length ? D.slice().reverse().map(e => { const c = C(e.cig) || { name: e.name }; return `<div class="card cg"><img src="${esc(img(c))}" alt=""><span class="t"><span class="row"><b style="font-size:14px">${esc(e.name)}</b><span class="dots" style="font-size:13px">${e.r ? '★'.repeat(e.r) + '<span style="color:#4A4036">' + '★'.repeat(5 - e.r) + '</span>' : '<span class="st-low">без оценки</span>'}</span></span><span class="mute">${esc(dlabel(e.date))}${e.zone ? ' · ' + esc(e.zone) : ''}${e.drink ? ' · ' + esc(e.drink.toLowerCase()) : ''}</span>${e.note ? `<i style="font-size:12.5px;color:#DCD3C6">«${esc(e.note)}»</i>` : ''}</span></div>`; }).join('') : '<p class="mute">Пока пусто. Когда фумелье подаст вам сигару, он отметит её здесь, а на следующий день бот попросит её оценить.</p>'}`;
@@ -271,7 +265,7 @@ function diary() {
 // ---------- рабочий режим ----------
 function work() {
   const W = S.wk, D = [0, 1, 2, 3, 4, 5, 6].map(n => dkey(addDays(n))); if (!W.date) W.date = D[0];
-  const seg = `<div class="seg"><button aria-pressed="${W.mode === 'gs'}" data-a="wm" data-v="gs">Гости</button><button aria-pressed="${W.mode === 'rs'}" data-a="wm" data-v="rs">Резервы</button></div>`;
+  const seg = '';
   if (W.card) return vGuestCard();
   if (W.mode === 'gs') {
     return `<h2>Рабочий режим</h2>${seg}<button class="btn" data-a="scan">Сканировать QR гостя</button>
@@ -423,7 +417,7 @@ document.addEventListener('change', e => {
   if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor('#14110F'); tg.setBackgroundColor('#14110F'); tg.BackButton.onClick(() => { if (S.wk.picking) S.wk.picking = false; else if (S.wk.card) S.wk.card = null; else S.sub = null; render(); }); } catch (e) { } }
   const h = (location.hash || '').slice(1), sp = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
   const route = h || sp || '';
-  const msgs = [['Загружаем актуальные остатки', 'Хьюмидор, меню и барная карта'], ['Открываем ваш кабинет', 'Дневник и отложенные сигары'], ['Почти готово', '']];
+  const msgs = [['Загружаем актуальные остатки', 'Хьюмидор, меню и барная карта'], ['Открываем ваш кабинет', 'Дневник и оценки'], ['Почти готово', '']];
   let mi = 0; scr.innerHTML = loaderHtml(...msgs[0]);
   const tick = setInterval(() => { mi = Math.min(mi + 1, msgs.length - 1); const l = scr.querySelector('.loader'); if (l) l.outerHTML = loaderHtml(...msgs[mi]); }, 2200);
   let cached = null; try { cached = JSON.parse(lsGet('dataCache') || 'null'); } catch (e) { }
